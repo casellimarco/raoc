@@ -1,9 +1,9 @@
 #!/bin/bash
 source ~/.secrets
 
-LANGUAGE=${1:-python}
-DAY=${2:-$(date +'%-d')}
-YEAR=${3:-$(date +'%Y')}
+DAY=${1:-$(date +'%-d')}
+YEAR=${2:-$(date +'%Y')}
+LANGUAGE=${3:-python}
 
 mkdir -p ${YEAR}
 PPATH=${YEAR}/${DAY}
@@ -23,7 +23,13 @@ sleep 1
 
 cd ${PPATH}
 URL=https://adventofcode.com/${YEAR}/day/${DAY}
-browse $URL
+if [[ "$OSTYPE" == darwin* ]]; then
+    open "$URL"
+elif [[ "$OSTYPE" == linux* ]]; then
+    browse "$URL"
+else
+    printf 'Unsupported operating system: %s\n' "$OSTYPE" >&2
+fi
 
 
 if [ $LANGUAGE = "rust" ]; then
