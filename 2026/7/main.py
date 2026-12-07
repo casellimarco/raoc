@@ -26,3 +26,36 @@ def get_value(key):
 
 print("Part 1:", get_value("SHOVEL"))
 
+
+import pulp
+model = pulp.LpProblem()
+
+@lru_cache(maxsize=None)
+def construct_variables(key):
+    var_x = model.add_variable(f"{key}_x")
+    var_y = model.add_variable(f"{key}_y")
+    return var_x, var_y
+
+for instruction in data.splitlines(): 
+    key, ins = instruction.split(maxsplit=1)
+    var_x, var_y = construct_variables(key)
+    if "is at" in instruction:
+        x,y = map(int, instruction.rsplit(maxsplit=1)[-1].split(","))
+        model+=var_x==x
+        model+=var_y==y
+    if "from" in instruction:
+        _, x_y, _, key2 = ins.split()
+        var_x2, var_y2 = construct_variables(key2)
+        dx, dy = map(int, x_y.split(","))
+        model+=var_x==var_x2+dx
+        model+=var_y==var_y2+dy
+    if "between" in instruction:
+        _, _, key2, _, key3 = ins.split()
+        var_x2, var_y2 = construct_variables(key2)
+        var_x3, var_y3 = construct_variables(key3)
+        model+=var_x==(var_x2+var_x3)/2
+        model+=var_y==(var_y2+var_y3)/2
+
+res = model.solve(pulp.HiGHS(msg=False)) 
+x,y = construct_variables("X")
+print("Part 2:", x.value(), y.value())
